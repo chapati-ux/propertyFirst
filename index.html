@@ -1,0 +1,1403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Al Hamara — Ras Al Khaimah Island Residences</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --basalt: #12181a;
+    --basalt-2: #f7f9f9;
+    --ice: #ffffff;
+    --ink: #12181a;
+    --glacier: #5c6d73;
+    --aurora: #0d9488;
+    --aurora-dark: #0b7d73;
+    --hairline: rgba(18,24,26,0.08);
+    --mist: #eef3f2;
+  }
+  html,body{ background: var(--ice); }
+  .font-display{ font-family:'Fraunces', serif; }
+  .font-body{ font-family:'Inter', sans-serif; }
+  
+  /* ---- nav (from site header, for context) ---- */
+  .nav-link{ position: relative; letter-spacing: 0.14em; }
+  .nav-link::after{
+    content:""; position:absolute; left:0; bottom:-6px; width:100%; height:1px;
+    background: var(--aurora); transform: scaleX(0); transform-origin: left;
+    transition: transform 0.35s cubic-bezier(.3,.7,.3,1);
+  }
+  .nav-link:hover::after{ transform: scaleX(1); }
+  .nav-link:hover{ color: var(--ink); }
+  .call-btn{ border: 1px solid var(--hairline); transition: background 0.3s ease, border-color 0.3s ease, color 0.3s ease; }
+  .call-btn:hover{ background: var(--aurora); border-color: var(--aurora); color: #ffffff; }
+
+  #mobile-panel{ max-height: 0; overflow: hidden; transition: max-height 0.4s cubic-bezier(.3,.7,.3,1); }
+  #mobile-panel.open{ max-height: 320px; }
+  .burger-line{ transition: transform 0.3s ease, opacity 0.3s ease; }
+  #burger.open .burger-line:nth-child(1){ transform: translateY(6px) rotate(45deg); }
+  #burger.open .burger-line:nth-child(2){ opacity: 0; }
+  #burger.open .burger-line:nth-child(3){ transform: translateY(-6px) rotate(-45deg); }
+
+  /* ---- nav: GSAP animation helpers ---- */
+  #site-nav{ will-change: background, box-shadow, height; }
+  #site-nav.nav-condensed{ box-shadow: 0 1px 24px rgba(18,24,26,0.08); }
+  .nav-reveal{ opacity: 0; }
+  .nav-underline-static{ transform-origin: left; }
+
+  @media (prefers-reduced-motion: reduce){
+    .nav-reveal{ opacity: 1 !important; transform: none !important; }
+  }
+
+  /* ---- hero ---- */
+  .headline-row{
+    display:block;
+    letter-spacing: -0.02em;
+  }
+
+  .btn-primary{
+    background: var(--ink);
+    color: #fff;
+    transition: background 0.3s ease, transform 0.2s ease;
+  }
+  .btn-primary:hover{ background: var(--aurora-dark); }
+
+  .btn-secondary{
+    border: 1px solid var(--hairline);
+    color: var(--ink);
+    transition: border-color 0.3s ease, color 0.3s ease, background 0.3s ease;
+  }
+  .btn-secondary:hover{ border-color: var(--aurora); color: var(--aurora-dark); background: rgba(13,148,136,0.05); }
+
+  .stat-num{ font-family:'Fraunces', serif; letter-spacing: -0.01em; }
+
+  .seal{
+    border: 1px solid var(--hairline);
+  }
+
+  /* ---- form ---- */
+  .field-label{
+    letter-spacing: 0.08em;
+  }
+  .field-input{
+    border: 1px solid var(--hairline);
+    background: var(--basalt-2);
+    transition: border-color 0.25s ease, background 0.25s ease;
+  }
+  .field-input:focus{
+    outline: none;
+    border-color: var(--aurora);
+    background: #ffffff;
+  }
+  .field-input::placeholder{ color: #97a3a7; }
+
+  .submit-btn{
+    background: var(--ink);
+    color: #fff;
+    transition: background 0.3s ease;
+  }
+  .submit-btn:hover{ background: var(--aurora-dark); }
+
+  /* coastline line-art, decorative */
+  .coastline-art{ pointer-events:none; }
+
+  /* ---- developer section (dark) ---- */
+  .tick-list li{
+    position: relative;
+    padding-left: 1.75rem;
+  }
+  .tick-list li::before{
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0.5em;
+    width: 10px;
+    height: 10px;
+    border: 1px solid var(--aurora);
+    border-radius: 9999px;
+    background: transparent;
+  }
+  .tick-list li::after{
+    content: "";
+    position: absolute;
+    left: 3px;
+    top: 0.72em;
+    width: 4px;
+    height: 4px;
+    border-radius: 9999px;
+    background: var(--aurora);
+  }
+
+  .btn-on-dark{
+    background: var(--aurora);
+    color: #0c1112;
+    transition: background 0.3s ease;
+  }
+  .btn-on-dark:hover{ background: #14b8a0; }
+
+  /* ---- life on the island (drag gallery) ---- */
+  .drag-scroll{
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    cursor: grab;
+  }
+  .drag-scroll::-webkit-scrollbar{ display: none; }
+  .drag-scroll.dragging{ cursor: grabbing; scroll-snap-type: none; user-select: none; }
+  .drag-scroll > *{ scroll-snap-align: start; }
+
+  .gallery-card-img{
+    background-image:
+      radial-gradient(circle at 30% 20%, rgba(13,148,136,0.18), transparent 55%),
+      repeating-linear-gradient(135deg, rgba(18,24,26,0.05) 0px, rgba(18,24,26,0.05) 1px, transparent 1px, transparent 14px);
+    background-color: var(--basalt-2);
+    background-size: cover;
+    display: block;
+  }
+
+  /* ---- sample layouts (blueprint placeholders) ---- */
+  .blueprint-img{
+    background-image:
+      linear-gradient(rgba(13,148,136,0.14) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(13,148,136,0.14) 1px, transparent 1px);
+    background-size: 24px 24px;
+    background-color: var(--basalt-2);
+    display: block;
+  }
+
+  /* ---- amenities photo collage ---- */
+  .collage-item{
+    position: relative;
+    overflow: hidden;
+  }
+  .collage-item img{
+    transition: transform 0.6s cubic-bezier(.2,.7,.2,1);
+  }
+  .collage-item:hover img{ transform: scale(1.08); }
+  .collage-item::after{
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, transparent 55%, rgba(18,24,26,0.35) 100%);
+    opacity: 0;
+    transition: opacity 0.4s ease;
+  }
+  .collage-item:hover::after{ opacity: 1; }
+
+  .diamond-list li{ position: relative; padding-left: 1.5rem; }
+  .diamond-list li::before{
+    content: "◇";
+    position: absolute;
+    left: 0;
+    top: 0;
+    color: var(--aurora-dark);
+    font-size: 0.9em;
+  }
+
+  /* ---- footer ---- */
+  .footer-link{
+    position: relative;
+    transition: color 0.25s ease;
+  }
+  .footer-link:hover{ color: #ffffff; }
+
+  /* ---- fixed contact rail ---- */
+  #contact-rail{
+    position: fixed;
+    right: 1.5rem;
+    bottom: 1.5rem;
+    z-index: 60;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+  .contact-fab{
+    width: 52px;
+    height: 52px;
+    border-radius: 9999px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 6px 20px rgba(18,24,26,0.18);
+    transition: transform 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
+  }
+  .contact-fab:hover{ transform: translateY(-2px) scale(1.05); box-shadow: 0 10px 26px rgba(18,24,26,0.24); }
+  .contact-fab svg{ width: 22px; height: 22px; }
+  .contact-fab-call{ background: var(--ink); color: #fff; }
+  .contact-fab-call:hover{ background: var(--aurora-dark); }
+  .contact-fab-whatsapp{ background: #25D366; color: #fff; }
+  .contact-fab-whatsapp:hover{ background: #1fb956; }
+  .contact-fab-email{ background: #ffffff; color: var(--ink); border: 1px solid var(--hairline); }
+  .contact-fab-email:hover{ border-color: var(--aurora); color: var(--aurora-dark); }
+
+  @media (max-width: 640px){
+    #contact-rail{ right: 1rem; bottom: 1rem; }
+    .contact-fab{ width: 46px; height: 46px; }
+    .contact-fab svg{ width: 19px; height: 19px; }
+  }
+</style>
+</head>
+<body class="min-h-screen font-body">
+
+<!-- Site nav (context) -->
+<nav id="site-nav" class="fixed top-0 left-0 right-0 z-50 backdrop-blur-md" style="background: rgba(255,255,255,0.85); border-bottom: 1px solid var(--hairline);">
+  <div class="max-w-7xl mx-auto px-6 md:px-10">
+    <div class="flex items-center justify-between h-20">
+      <div id="nav-logo" class="nav-reveal flex flex-col leading-none select-none">
+        <h1 class="font-display text-2xl md:text-[1.75rem] tracking-tight" style="color: var(--ink);">
+          Falcon <span class="italic font-normal" style="color: var(--glacier);">Iceland</span>
+        </h1>
+        <h4 class="text-[0.65rem] mt-1 tracking-[0.25em] uppercase" style="color: var(--glacier);">by Al Hamra</h4>
+      </div>
+      <div class="hidden lg:flex items-center gap-10">
+        <a href="#s1" class="nav-link nav-reveal nav-item text-[0.72rem] font-medium uppercase" style="color: var(--glacier);">Overview</a>
+        <a href="#s2" class="nav-link nav-reveal nav-item text-[0.72rem] font-medium uppercase" style="color: var(--glacier);">Residence</a>
+        <a href="#s3" class="nav-link nav-reveal nav-item text-[0.72rem] font-medium uppercase" style="color: var(--glacier);">Amenities</a>
+        <a href="#s4" class="nav-link nav-reveal nav-item text-[0.72rem] font-medium uppercase" style="color: var(--glacier);">Location</a>
+                <a href="#s5" class="nav-link nav-reveal nav-item text-[0.72rem] font-medium uppercase" style="color: var(--glacier);">Payment plan</a>
+
+        <button id="nav-call-btn" class="call-btn nav-reveal text-[0.7rem] font-semibold uppercase tracking-[0.16em] px-6 py-2.5 rounded-full" style="color: var(--ink);"><a href="tel:9372830421">CALL NOW</a></button>
+      </div>
+
+      <!-- Mobile burger -->
+      <button id="burger" class="nav-reveal lg:hidden flex flex-col justify-center items-center w-9 h-9 gap-[5px]" aria-label="Toggle menu" aria-expanded="false">
+        <span class="burger-line block w-6 h-[1.5px]" style="background: var(--ink);"></span>
+        <span class="burger-line block w-6 h-[1.5px]" style="background: var(--ink);"></span>
+        <span class="burger-line block w-6 h-[1.5px]" style="background: var(--ink);"></span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Mobile panel -->
+  <div id="mobile-panel" class="lg:hidden">
+    <div class="flex flex-col px-6 py-6 gap-5" style="background: var(--basalt-2); border-top: 1px solid var(--hairline);">
+      <a href="#s1" class="mobile-item text-sm uppercase tracking-[0.18em] py-1" style="color: var(--glacier);">Overview</a>
+      <a href="#s2" class="mobile-item text-sm uppercase tracking-[0.18em] py-1" style="color: var(--glacier);">Residence</a>
+      <a href="#s3" class="mobile-item text-sm uppercase tracking-[0.18em] py-1" style="color: var(--glacier);">Amenities</a>
+      <a href="#s4" class="mobile-item text-sm uppercase tracking-[0.18em] py-1" style="color: var(--glacier);">Location</a>
+      <a href="#s5" class="mobile-item text-sm uppercase tracking-[0.18em] py-1" style="color: var(--glacier);">Payment plan</a>
+
+      <button class="call-btn text-xs font-semibold uppercase tracking-[0.16em] px-6 py-3 rounded-full mt-2 w-full" style="color: var(--ink);"><a href="tel:9372830421">CALL NOW</a></button>
+    </div>
+  </div>
+</nav>
+
+<section class="pt-40 pb-24 px-6 md:px-10 max-w-7xl mx-auto relative">
+
+  <!-- decorative coastline line art -->
+  <svg class="coastline-art hidden lg:block absolute -top-6 right-0 opacity-[0.35]" width="480" height="360" viewBox="0 0 480 360" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M20 260C90 220 140 300 220 250C300 200 320 140 400 160C440 170 460 200 465 230" stroke="#0d9488" stroke-width="1.2"/>
+    <path d="M0 300C80 270 150 330 240 290C330 250 350 190 460 210" stroke="#5c6d73" stroke-width="1"/>
+    <circle cx="400" cy="90" r="34" stroke="#5c6d73" stroke-width="1"/>
+  </svg>
+
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-16">
+
+    <!-- Left: hero content -->
+    <div class="lg:col-span-7 relative">
+
+      <h5 class="text-[0.7rem] font-semibold tracking-[0.3em] uppercase mb-6 flex items-center gap-3" style="color: var(--aurora-dark);">
+        <span class="inline-block w-6 h-px" style="background: var(--aurora);"></span>
+        Ras Al Khaimah . UAE
+      </h5>
+
+      <h1 class="font-display font-normal" style="color: var(--ink); font-size: clamp(2.5rem, 5vw, 4.25rem); line-height: 1.05;">
+        <span class="headline-row">Living</span>
+        <span class="headline-row">Reimagined, on</span>
+        <span class="headline-row">your own private</span>
+        <span class="headline-row italic" style="color: var(--aurora-dark);">island.</span>
+      </h1>
+
+      <p class="mt-8 max-w-lg text-base leading-relaxed" style="color: var(--glacier);">
+        A gated private island community in Ras Al Khaimah — where 70% of the land is open green space, your villa faces the sea, and the golf course is outside your front door.
+      </p>
+
+      <div class="mt-10 flex flex-col sm:flex-row gap-4">
+        <button class="btn-primary text-xs font-semibold uppercase tracking-[0.16em] px-8 py-4 rounded-full"><a href="#s2">Find Your Residence</a></button>
+        <button class="btn-secondary text-xs font-semibold uppercase tracking-[0.16em] px-8 py-4 rounded-full"><a href="#s1"> Explore The Island</a></button>
+      </div>
+
+      <!-- stats + brand lockup -->
+      <div class="mt-16 flex flex-col sm:flex-row sm:items-end justify-between gap-10">
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-x-8 gap-y-8 divide-y sm:divide-y-0 sm:divide-x" style="border-color: var(--hairline);">
+          <div class="sm:pr-8">
+            <h2 class="stat-num text-3xl" style="color: var(--ink);">502</h2>
+            <h4 class="mt-1 text-[0.65rem] tracking-[0.15em] uppercase" style="color: var(--glacier);">Residences</h4>
+          </div>
+          <div class="sm:pl-8 sm:pr-8">
+            <h2 class="stat-num text-3xl" style="color: var(--ink);">1.5km</h2>
+            <h4 class="mt-1 text-[0.65rem] tracking-[0.15em] uppercase" style="color: var(--glacier);">Shoreline</h4>
+          </div>
+          <div class="sm:pl-8 sm:pr-8 pt-6 sm:pt-0">
+            <h2 class="stat-num text-3xl" style="color: var(--ink);">2–7</h2>
+            <h4 class="mt-1 text-[0.65rem] tracking-[0.15em] uppercase" style="color: var(--glacier);">Bedroom Homes</h4>
+          </div>
+          <div class="sm:pl-8 pt-6 sm:pt-0">
+            <h2 class="stat-num text-3xl" style="color: var(--ink);">70%</h2>
+            <h4 class="mt-1 text-[0.65rem] tracking-[0.15em] uppercase" style="color: var(--glacier);">Open Space</h4>
+          </div>
+        </div>
+
+        <div class="seal shrink-0 w-28 h-28 rounded-full flex flex-col items-center justify-center text-center px-2">
+          <h1 class="font-display text-sm tracking-[0.05em]" style="color: var(--ink);">AL HAMARA</h1>
+          <span class="block w-6 h-px my-1.5" style="background: var(--aurora);"></span>
+          <h5 class="text-[0.55rem] tracking-[0.2em] uppercase" style="color: var(--glacier);">Waterfront<br/>Living</h5>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right: lead capture form -->
+    <div class="lg:col-span-5">
+      <div class="rounded-3xl p-8 md:p-10" style="background: var(--basalt-2); border: 1px solid var(--hairline);">
+        <h1 class="font-display font-medium mb-8" style="color: var(--ink); font-size: clamp(1.5rem, 2.2vw, 1.85rem); line-height: 1.2;">
+          Get in touch with our team
+        </h1>
+
+       <form id="investment-form" class="flex flex-col gap-5">
+
+  <div class="flex flex-col gap-2">
+    <label for="first-name" class="field-label text-[0.65rem] font-semibold uppercase"
+      style="color: var(--glacier);">First Name</label>
+    <input id="first-name" type="text" placeholder="Enter your name"
+      class="field-input rounded-xl px-4 py-3 text-sm" style="color: var(--ink);">
+  </div>
+
+  <div class="flex flex-col gap-2">
+    <label for="phone" class="field-label text-[0.65rem] font-semibold uppercase"
+      style="color: var(--glacier);">Phone Number</label>
+    <input id="phone" type="tel" placeholder="Enter your phone number"
+      class="field-input rounded-xl px-4 py-3 text-sm" style="color: var(--ink);">
+  </div>
+
+  <div class="flex flex-col gap-2">
+    <label for="email" class="field-label text-[0.65rem] font-semibold uppercase"
+      style="color: var(--glacier);">Email</label>
+    <input id="email" type="email" placeholder="Enter your email"
+      class="field-input rounded-xl px-4 py-3 text-sm" style="color: var(--ink);">
+  </div>
+
+  <div class="flex flex-col gap-2">
+    <label for="timeline" class="field-label text-[0.65rem] font-semibold uppercase"
+      style="color: var(--glacier);">When are you looking to make this investment?</label>
+    <select id="timeline" class="field-input rounded-xl px-4 py-3 text-sm"
+      style="color: var(--ink);">
+      <option value="" disabled selected>Select a timeframe</option>
+      <option value="Within 3 months">Within 3 months</option>
+      <option value="3-6 months">3 – 6 months</option>
+      <option value="6-12 months">6 – 12 months</option>
+      <option value="More than 12 months">More than 12 months</option>
+      <option value="Just exploring">Just exploring for now</option>
+    </select>
+  </div>
+
+  <div class="flex flex-col gap-2">
+    <label for="budget" class="field-label text-[0.65rem] font-semibold uppercase"
+      style="color: var(--glacier);">What is your investment budget?</label>
+    <select id="budget" class="field-input rounded-xl px-4 py-3 text-sm"
+      style="color: var(--ink);">
+      <option value="" disabled selected>Select a budget range</option>
+      <option value="Under AED 1M">Under AED 1M</option>
+      <option value="AED 1M-3M">AED 1M – 3M</option>
+      <option value="AED 3M-5M">AED 3M – 5M</option>
+      <option value="AED 5M+">AED 5M+</option>
+    </select>
+  </div>
+
+  <!-- Status Message -->
+  <p id="form-status" class="text-sm text-center hidden"></p>
+
+  <button type="button" onclick="submitForm()"
+    class="submit-btn text-xs font-semibold uppercase tracking-[0.16em] px-8 py-4 rounded-full mt-2">
+    Submit
+  </button>
+
+</form>
+
+<script>
+  // 👇 Paste your SheetDB API URL here
+  const SHEETDB_URL = "https://sheetdb.io/api/v1/k3ewpvd9ptffd";
+
+  async function submitForm() {
+    const btn       = document.querySelector(".submit-btn");
+    const status    = document.getElementById("form-status");
+
+    const firstName = document.getElementById("first-name").value.trim();
+    const phone     = document.getElementById("phone").value.trim();
+    const email     = document.getElementById("email").value.trim();
+    const timeline  = document.getElementById("timeline").value;
+    const budget    = document.getElementById("budget").value;
+
+    // Validation
+    if (!firstName || !phone || !email || !timeline || !budget) {
+      status.textContent = "⚠️ Please fill in all fields.";
+      status.style.color = "orange";
+      status.classList.remove("hidden");
+      return;
+    }
+
+    // Loading state
+    btn.textContent = "Submitting...";
+    btn.disabled = true;
+    status.classList.add("hidden");
+
+    try {
+      const response = await fetch(SHEETDB_URL, {
+        method: "POST",
+        headers: {
+          "Accept": "application/json",
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          data: [
+            {
+              "Timestamp":    new Date().toLocaleString(),
+              "First Name":   firstName,
+              "Phone Number": phone,
+              "Email":        email,
+              "Timeline":     timeline,
+              "Budget":       budget
+            }
+          ]
+        })
+      });
+
+      const result = await response.json();
+
+      if (result.created === 1) {
+        // Success
+        status.textContent = "✅ Thank you! We'll be in touch soon.";
+        status.style.color = "green";
+        status.classList.remove("hidden");
+        document.getElementById("investment-form").reset();
+        btn.textContent = "Submitted ✓";
+        btn.disabled = true;
+      } else {
+        throw new Error("Unexpected response");
+      }
+
+    } catch (error) {
+      status.textContent = "❌ Something went wrong. Please try again.";
+      status.style.color = "red";
+      status.classList.remove("hidden");
+      btn.textContent = "Submit";
+      btn.disabled = false;
+    }
+  }
+</script>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- A True One-Off -->
+<section id="s1"  class="px-6 md:px-10 max-w-7xl mx-auto py-24 md:py-32">
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-16 items-center">
+
+    <!-- Left: copy -->
+    <div class="lg:col-span-6">
+      <h6 class="text-[0.7rem] font-semibold tracking-[0.3em] uppercase mb-6 flex items-center gap-3" style="color: var(--aurora-dark);">
+        <span class="inline-block w-6 h-px" style="background: var(--aurora);"></span>
+        A True One-Off
+      </h6>
+
+      <h1 class="font-display font-normal mb-8" style="color: var(--ink); font-size: clamp(2rem, 3.6vw, 3rem); line-height: 1.15;">
+        This is what waking up on a private island feels like.
+      </h1>
+
+      <blockquote class="pl-6 mb-6" style="border-left: 2px solid var(--aurora);">
+        <p class="font-display italic text-lg leading-relaxed" style="color: var(--ink);">
+          Falcon Island, a gated island community on the Arabian Gulf.
+        </p>
+      </blockquote>
+
+      <p class="text-base leading-relaxed max-w-xl" style="color: var(--glacier);">
+        Falcon Island, unlike anything else. A true one-off, personal island escape — somewhere that fulfils your desire for more than just a place to live. A prestigious address where you have time to switch off, or switch on, and lose yourself in a deeper, more inspiring location.
+      </p>
+
+      <div class="mt-14 grid grid-cols-3 gap-x-6 gap-y-8 divide-x" style="border-color: var(--hairline);">
+        <div class="pr-4">
+          <h2 class="stat-num text-2xl md:text-3xl" style="color: var(--ink);">502</h2>
+          <h6 class="mt-1 text-[0.62rem] tracking-[0.14em] uppercase" style="color: var(--glacier);">Total Residences</h6>
+        </div>
+        <div class="pl-4 md:pl-6 pr-4">
+          <h2 class="stat-num text-2xl md:text-3xl" style="color: var(--ink);">3.06M sq.ft</h2>
+          <h6 class="mt-1 text-[0.62rem] tracking-[0.14em] uppercase" style="color: var(--glacier);">Developed Area</h6>
+        </div>
+        <div class="pl-4 md:pl-6">
+          <h2 class="stat-num text-2xl md:text-3xl" style="color: var(--ink);">120–1,100</h2>
+          <h6 class="mt-1 text-[0.62rem] tracking-[0.14em] uppercase" style="color: var(--glacier);">Living Space Range (sq.ft)</h6>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right: image -->
+    <div class="lg:col-span-6">
+      <div class="rounded-3xl overflow-hidden" style="border: 1px solid var(--hairline);">
+        <img src="/images/island.jpg" alt="Aerial view of Falcon Island villas along the Arabian Gulf coastline" class="w-full h-full object-cover aspect-[4/5] md:aspect-[4/5]">
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- Al Hamra — The Developers -->
+<section style="background: var(--ink);">
+  <div class="px-6 md:px-10 max-w-7xl mx-auto py-24 md:py-32">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-16 items-center">
+
+      <!-- Left: copy -->
+      <div class="lg:col-span-6">
+        <h3 class="font-display text-2xl tracking-tight mb-3" style="color: #ffffff;">Al Hamra</h3>
+        <p class="text-[0.7rem] font-semibold tracking-[0.3em] uppercase mb-6 flex items-center gap-3" style="color: var(--aurora);">
+          <span class="inline-block w-6 h-px" style="background: var(--aurora);"></span>
+          The Developers
+        </p>
+
+        <h1 class="font-display font-normal mb-8" style="color: #ffffff; font-size: clamp(2rem, 3.6vw, 3rem); line-height: 1.15;">
+          A respected name, a far-reaching vision.
+        </h1>
+
+        <p class="text-base leading-relaxed max-w-xl mb-10" style="color: #9aa7ab;">
+          Al Hamra is one of the largest lifestyle developers in the UAE and the vision behind the exquisite community of Falcon Island. Under Group CEO Benoy Kurien, Al Hamra's mission is to make a positive impact on the lives of its customers through innovative products and better ways of living, investing and holidaying.
+        </p>
+
+        <ul class="tick-list flex flex-col gap-4 mb-12 text-sm" style="color: #d3dadc;">
+          <li>Waldorf Astoria Ras Al Khaimah</li>
+          <li>The Ritz-Carlton, Al Hamra Beach</li>
+          <li>Manar Mall Promenade</li>
+          <li>18-Hole Championship Golf Course</li>
+          <li>Al Hamra Waterfront Marina &amp; Yacht Club</li>
+          <li>Award-winning residential communities</li>
+        </ul>
+
+        <button class="btn-on-dark text-xs font-semibold uppercase tracking-[0.16em] px-8 py-4 rounded-full"><a href="tel:9372830421">CALL NOW</a></button>
+      </div>
+
+      <!-- Right: image -->
+      <div class="lg:col-span-6">
+        <div class="rounded-3xl overflow-hidden" style="border: 1px solid rgba(255,255,255,0.1);">
+          <img src="/images/bahaa-mourad-Rt-glaTOZbA-unsplash.jpg" alt="Al Hamra waterfront development, Ras Al Khaimah" class="w-full h-full object-cover aspect-[4/5]">
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- Life on the Island -->
+<section class="py-24 md:py-32">
+  <div class="px-6 md:px-10 max-w-7xl mx-auto text-center">
+    <p class="text-[0.7rem] font-semibold tracking-[0.3em] uppercase mb-6 flex items-center justify-center gap-3" style="color: var(--aurora-dark);">
+      <span class="inline-block w-6 h-px" style="background: var(--aurora);"></span>
+      Life On The Island
+      <span class="inline-block w-6 h-px" style="background: var(--aurora);"></span>
+    </p>
+
+    <h1 class="font-display font-normal mb-6" style="color: var(--ink); font-size: clamp(2rem, 3.8vw, 3.25rem); line-height: 1.15;">
+      Your own private island life in the UAE.
+    </h1>
+
+    <p class="max-w-xl mx-auto text-base leading-relaxed mb-10" style="color: var(--glacier);">
+      Villas from 2 to 7 bedrooms. Your own beach. Golf course. Marina. Waldorf Astoria next door.
+    </p>
+
+    <button class="btn-primary text-xs font-semibold uppercase tracking-[0.16em] px-8 py-4 rounded-full mb-14"><a href="tel:9372830421">CALL NOW</a></button>
+
+    <p class="text-[0.65rem] font-semibold tracking-[0.25em] uppercase" style="color: var(--glacier);">
+      <span aria-hidden="true">←</span> Drag to explore <span aria-hidden="true">→</span>
+    </p>
+  </div>
+
+  <!-- horizontal drag gallery -->
+  <div id="island-gallery" class="drag-scroll flex gap-6 overflow-x-auto px-6 md:px-10 mt-8 pb-4">
+
+    <div class="shrink-0 w-[280px] md:w-[340px]">
+      <div class="relative rounded-2xl overflow-hidden aspect-[4/5]" style="border: 1px solid var(--hairline);">
+        <img src="/images/i1.jfif" alt="Private canal berths at Falcon Island" class="gallery-card-img w-full h-full object-cover">
+        <span class="absolute top-5 left-5 font-display text-sm" style="color: var(--aurora-dark);">01</span>
+      </div>
+      <p class="mt-4 text-[0.7rem] font-semibold tracking-[0.14em] uppercase" style="color: var(--ink);">Private Canal Berths</p>
+    </div>
+
+    <div class="shrink-0 w-[280px] md:w-[340px]">
+      <div class="relative rounded-2xl overflow-hidden aspect-[4/5]" style="border: 1px solid var(--hairline);">
+        <img src="/images/i2.jfif" alt="Private beach access at Falcon Island" class="gallery-card-img w-full h-full object-cover">
+        <span class="absolute top-5 left-5 font-display text-sm" style="color: var(--aurora-dark);">02</span>
+      </div>
+      <p class="mt-4 text-[0.7rem] font-semibold tracking-[0.14em] uppercase" style="color: var(--ink);">   Beachfront Promenade
+</p>
+    </div>
+
+    <div class="shrink-0 w-[280px] md:w-[340px]">
+      <div class="relative rounded-2xl overflow-hidden aspect-[4/5]" style="border: 1px solid var(--hairline);">
+        <img src="/images/i3.jfif" alt="18-hole championship golf course" class="gallery-card-img w-full h-full object-cover">
+        <span class="absolute top-5 left-5 font-display text-sm" style="color: var(--aurora-dark);">03</span>
+      </div>
+      <p class="mt-4 text-[0.7rem] font-semibold tracking-[0.14em] uppercase" style="color: var(--ink);">   Resort-Style Pool
+</p>
+    </div>
+
+    <div class="shrink-0 w-[280px] md:w-[340px]">
+      <div class="relative rounded-2xl overflow-hidden aspect-[4/5]" style="border: 1px solid var(--hairline);">
+        <img src="/images/i4.jfif" alt="Waterfront marina and yacht club" class="gallery-card-img w-full h-full object-cover">
+        <span class="absolute top-5 left-5 font-display text-sm" style="color: var(--aurora-dark);">04</span>
+      </div>
+      <p class="mt-4 text-[0.7rem] font-semibold tracking-[0.14em] uppercase" style="color: var(--ink);">   Community Courtyard
+</p>
+    </div>
+
+    <div class="shrink-0 w-[280px] md:w-[340px]">
+      <div class="relative rounded-2xl overflow-hidden aspect-[4/5]" style="border: 1px solid var(--hairline);">
+        <img src="/images/i5.jfif" alt="Waldorf Astoria Ras Al Khaimah, next door" class="gallery-card-img w-full h-full object-cover">
+        <span class="absolute top-5 left-5 font-display text-sm" style="color: var(--aurora-dark);">05</span>
+      </div>
+      <p class="mt-4 text-[0.7rem] font-semibold tracking-[0.14em] uppercase" style="color: var(--ink);">  Villa Living
+</p>
+    </div>
+
+    
+
+  </div>
+</section>
+
+<!--* Select Your Residence -->
+<section id="s2" style="background: var(--mist);">
+  <div class="px-6 md:px-10 max-w-7xl mx-auto py-24 md:py-32">
+
+    <div class="max-w-2xl mb-14">
+      <p class="text-[0.7rem] font-semibold tracking-[0.3em] uppercase mb-6 flex items-center gap-3" style="color: var(--aurora-dark);">
+        <span class="inline-block w-6 h-px" style="background: var(--aurora);"></span>
+        Select Your Residence
+      </p>
+
+      <h1 class="font-display font-normal mb-6" style="color: var(--ink); font-size: clamp(2rem, 3.8vw, 3.25rem); line-height: 1.15;">
+        Seven ways to call the island home.
+      </h1>
+
+      <p class="text-base leading-relaxed" style="color: var(--glacier);">
+        From intimate two-bedroom townhouses to expansive seven-bedroom villas — 502 residences across the North and South islands, each framing the water and the light.
+      </p>
+    </div>
+
+    <!-- Card grid, no horizontal scroll -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+
+      <div class="rounded-3xl overflow-hidden bg-white" style="border: 1px solid var(--hairline);">
+        <img src="/images/b6.jfif" alt="2 bedroom villa at Falcon Island" class="w-full aspect-[4/3] object-cover">
+        <div class="p-6">
+          <h3 class="font-display text-xl mb-1" style="color: var(--ink);">2 Bedroom Villa</h3>
+          <h5 class="text-[0.65rem] tracking-[0.14em] uppercase mb-4" style="color: var(--glacier);">180 Residences</h5>
+          <div class="flex items-center justify-between text-xs mb-5 pb-5" style="border-bottom: 1px solid var(--hairline); color: var(--glacier);">
+            <span>Plot 3,150 sq.ft</span>
+            <span>Type Villa</span>
+          </div>
+          <button class="btn-secondary text-xs font-semibold uppercase tracking-[0.16em] px-6 py-3 rounded-full w-full"><a href="tel:9372830421">CALL NOW</a></button>
+        </div>
+      </div>
+
+      <div class="rounded-3xl overflow-hidden bg-white" style="border: 1px solid var(--hairline);">
+        <img src="/images/b5.jfif" alt="3 bedroom villa at Falcon Island" class="w-full aspect-[4/3] object-cover">
+        <div class="p-6">
+          <h3 class="font-display text-xl mb-1" style="color: var(--ink);">3 Bedroom Villa</h3>
+          <h5 class="text-[0.65rem] tracking-[0.14em] uppercase mb-4" style="color: var(--glacier);">150 Residences</h5>
+          <div class="flex items-center justify-between text-xs mb-5 pb-5" style="border-bottom: 1px solid var(--hairline); color: var(--glacier);">
+            <span>Plot 4,320 sq.ft</span>
+            <span>Type Villa</span>
+          </div>
+          <button class="btn-secondary text-xs font-semibold uppercase tracking-[0.16em] px-6 py-3 rounded-full w-full"><a href="tel:9372830421">CALL NOW</a></button>
+        </div>
+      </div>
+
+      <div class="rounded-3xl overflow-hidden bg-white" style="border: 1px solid var(--hairline);">
+        <img src="/images/b4.jfif" alt="4 bedroom villa at Falcon Island" class="w-full aspect-[4/3] object-cover">
+        <div class="p-6">
+          <h3 class="font-display text-xl mb-1" style="color: var(--ink);">4 Bedroom Villa</h3>
+          <h5 class="text-[0.65rem] tracking-[0.14em] uppercase mb-4" style="color: var(--glacier);">100 Residences</h5>
+          <div class="flex items-center justify-between text-xs mb-5 pb-5" style="border-bottom: 1px solid var(--hairline); color: var(--glacier);">
+            <span>Plot 5,980 sq.ft</span>
+            <span>Type Villa</span>
+          </div>
+          <button class="btn-secondary text-xs font-semibold uppercase tracking-[0.16em] px-6 py-3 rounded-full w-full"><a href="tel:9372830421">CALL NOW</a></button>
+        </div>
+      </div>
+
+      <div class="rounded-3xl overflow-hidden bg-white" style="border: 1px solid var(--hairline);">
+        <img src="/images/b3.jfif" alt="5 bedroom villa at Falcon Island" class="w-full aspect-[4/3] object-cover">
+        <div class="p-6">
+          <h3 class="font-display text-xl mb-1" style="color: var(--ink);">5 Bedroom Villa</h3>
+          <h5 class="text-[0.65rem] tracking-[0.14em] uppercase mb-4" style="color: var(--glacier);">50 Residences</h5>
+          <div class="flex items-center justify-between text-xs mb-5 pb-5" style="border-bottom: 1px solid var(--hairline); color: var(--glacier);">
+            <span>Plot 7,650 sq.ft</span>
+            <span>Type Villa</span>
+          </div>
+          <button class="btn-secondary text-xs font-semibold uppercase tracking-[0.16em] px-6 py-3 rounded-full w-full"><a href="tel:9372830421">CALL NOW</a></button>
+        </div>
+      </div>
+
+      <div class="rounded-3xl overflow-hidden bg-white" style="border: 1px solid var(--hairline);">
+        <img src="/images/b2.jfif" alt="6 bedroom villa at Falcon Island" class="w-full aspect-[4/3] object-cover">
+        <div class="p-6">
+          <h3 class="font-display text-xl mb-1" style="color: var(--ink);">6 Bedroom Villa</h3>
+          <h5 class="text-[0.65rem] tracking-[0.14em] uppercase mb-4" style="color: var(--glacier);">18 Residences</h5>
+          <div class="flex items-center justify-between text-xs mb-5 pb-5" style="border-bottom: 1px solid var(--hairline); color: var(--glacier);">
+            <span>Plot 9,400 sq.ft</span>
+            <span>Type Villa</span>
+          </div>
+          <button class="btn-secondary text-xs font-semibold uppercase tracking-[0.16em] px-6 py-3 rounded-full w-full">Call Now</button>
+        </div>
+      </div>
+
+      <div class="rounded-3xl overflow-hidden bg-white" style="border: 1px solid var(--hairline);">
+        <img src="/images/b1.jfif" alt="7 bedroom villa at Falcon Island" class="w-full aspect-[4/3] object-cover">
+        <div class="p-6">
+          <h3 class="font-display text-xl mb-1" style="color: var(--ink);">7 Bedroom Villa</h3>
+          <h5 class="text-[0.65rem] tracking-[0.14em] uppercase mb-4" style="color: var(--glacier);">4 Residences</h5>
+          <div class="flex items-center justify-between text-xs mb-5 pb-5" style="border-bottom: 1px solid var(--hairline); color: var(--glacier);">
+            <span>Plot 11,840 sq.ft</span>
+            <span>Type Villa</span>
+          </div>
+          <button class="btn-secondary text-xs font-semibold uppercase tracking-[0.16em] px-6 py-3 rounded-full w-full"><a href="tel:9372830421">CALL NOW</a></button>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Investor guide CTA -->
+    <div class="mt-6 rounded-3xl flex flex-col md:flex-row md:items-center justify-between gap-6 p-8 md:p-10" style="background: var(--ink);">
+      <div class="max-w-lg">
+        <h1 class="font-display font-normal mb-2" style="color: #ffffff; font-size: clamp(1.4rem, 2.4vw, 1.85rem); line-height: 1.25;">
+          Get your free Falcon Island investor guide
+        </h1>
+        <p class="text-sm leading-relaxed" style="color: #9aa7ab;">
+          Floor plans, unit types, available plots, and everything you need to know, sent to your WhatsApp in 2 hours.
+        </p>
+      </div>
+      <button class="btn-on-dark text-xs font-semibold uppercase tracking-[0.16em] px-8 py-4 rounded-full shrink-0"> <a href="tel:9372830421">CALL NOW</a></button>
+    </div>
+
+  </div>
+</section>
+
+<!-- Sample Layouts -->
+<section class="py-24 md:py-32">
+  <div class="px-6 md:px-10 max-w-7xl mx-auto">
+
+    <div class="max-w-2xl mb-14">
+      <p class="text-[0.7rem] font-semibold tracking-[0.3em] uppercase mb-6 flex items-center gap-3" style="color: var(--aurora-dark);">
+        <span class="inline-block w-6 h-px" style="background: var(--aurora);"></span>
+        Sample Layouts
+      </p>
+
+      <h1 class="font-display font-normal mb-6" style="color: var(--ink); font-size: clamp(2rem, 3.8vw, 3.25rem); line-height: 1.15;">
+        Considered from the ground up.
+      </h1>
+
+      <p class="text-base leading-relaxed" style="color: var(--glacier);">
+        Indicative floor plans across the villa collection — private gardens, dedicated parking and generous open-plan living.
+      </p>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+
+      <div class="rounded-3xl overflow-hidden bg-white" style="border: 1px solid var(--hairline);">
+        <div class="relative">
+          <img src="/images/v1.jfif" alt="4 bedroom villa floor plan — ground floor" class="blueprint-img w-full aspect-[16/10] object-cover">
+          <span class="absolute top-5 right-5 text-[0.6rem] font-semibold tracking-[0.14em] uppercase px-3 py-1 rounded-full" style="background: #ffffff; color: var(--aurora-dark); border: 1px solid var(--hairline);">Plan</span>
+        </div>
+        <div class="p-6">
+          <h3 class="font-display text-lg mb-1" style="color: var(--ink);">4 Bedroom Villa</h3>
+          <p class="text-xs tracking-[0.08em]" style="color: var(--glacier);">Ground Floor — Garden &amp; Parking</p>
+        </div>
+      </div>
+
+      <div class="rounded-3xl overflow-hidden bg-white" style="border: 1px solid var(--hairline);">
+        <div class="relative">
+          <img src="/images/v2.jfif" alt="Semi-detached villa floor plan — ground floor" class="blueprint-img w-full aspect-[16/10] object-cover">
+          <span class="absolute top-5 right-5 text-[0.6rem] font-semibold tracking-[0.14em] uppercase px-3 py-1 rounded-full" style="background: #ffffff; color: var(--aurora-dark); border: 1px solid var(--hairline);">Plan</span>
+        </div>
+        <div class="p-6">
+          <h3 class="font-display text-lg mb-1" style="color: var(--ink);">Semi-Detached Villa</h3>
+          <p class="text-xs tracking-[0.08em]" style="color: var(--glacier);">Ground Floor — Living &amp; Dining</p>
+        </div>
+      </div>
+
+      <div class="rounded-3xl overflow-hidden bg-white" style="border: 1px solid var(--hairline);">
+        <div class="relative">
+          <img src="/images/v3.jfif" alt="5 bedroom villa floor plan — ground floor" class="blueprint-img w-full aspect-[16/10] object-cover">
+          <span class="absolute top-5 right-5 text-[0.6rem] font-semibold tracking-[0.14em] uppercase px-3 py-1 rounded-full" style="background: #ffffff; color: var(--aurora-dark); border: 1px solid var(--hairline);">Plan</span>
+        </div>
+        <div class="p-6">
+          <h3 class="font-display text-lg mb-1" style="color: var(--ink);">5 Bedroom Villa</h3>
+          <p class="text-xs tracking-[0.08em]" style="color: var(--glacier);">Ground Floor — Family Living</p>
+        </div>
+      </div>
+
+      <div class="rounded-3xl overflow-hidden bg-white" style="border: 1px solid var(--hairline);">
+        <div class="relative">
+          <img src="/images/v4.jfif" alt="Villa with private pool floor plan — ground floor" class="blueprint-img w-full aspect-[16/10] object-cover">
+          <span class="absolute top-5 right-5 text-[0.6rem] font-semibold tracking-[0.14em] uppercase px-3 py-1 rounded-full" style="background: #ffffff; color: var(--aurora-dark); border: 1px solid var(--hairline);">Plan</span>
+        </div>
+        <div class="p-6">
+          <h3 class="font-display text-lg mb-1" style="color: var(--ink);">Villa with Private Pool</h3>
+          <p class="text-xs tracking-[0.08em]" style="color: var(--glacier);">Ground Floor — Pool &amp; Terrace</p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- Find Your Perfect Residence -->
+<section style="background: var(--ink);">
+  <div class="px-6 md:px-10 max-w-3xl mx-auto py-24 md:py-32 text-center">
+
+    <p class="text-[0.7rem] font-semibold tracking-[0.3em] uppercase mb-6 flex items-center justify-center gap-3" style="color: var(--aurora);">
+      <span class="inline-block w-6 h-px" style="background: var(--aurora);"></span>
+      Find Your Perfect Residence
+      <span class="inline-block w-6 h-px" style="background: var(--aurora);"></span>
+    </p>
+
+    <h1 class="font-display font-normal mb-6" style="color: #ffffff; font-size: clamp(2rem, 3.8vw, 3.25rem); line-height: 1.15;">
+      Let's match you to your island home.
+    </h1>
+
+    <p class="max-w-xl mx-auto text-base leading-relaxed mb-14" style="color: #9aa7ab;">
+      Share a few details and a senior Al Hamra consultant will prepare a tailored selection — pricing, plans and beachfront availability.
+    </p>
+
+    <div class="rounded-3xl p-8 md:p-10 text-left" style="background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1);">
+     <form id="match-form" class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+
+  <div class="flex flex-col gap-2">
+    <label for="match-first-name" class="field-label text-[0.65rem] font-semibold uppercase" 
+      style="color: #9aa7ab;">First Name</label>
+    <input id="match-first-name" type="text" placeholder="Enter your name" 
+      class="field-input rounded-xl px-4 py-3 text-sm" style="color: var(--ink);">
+  </div>
+
+  <div class="flex flex-col gap-2">
+    <label for="match-phone" class="field-label text-[0.65rem] font-semibold uppercase" 
+      style="color: #9aa7ab;">Phone Number</label>
+    <input id="match-phone" type="tel" placeholder="Enter your phone number" 
+      class="field-input rounded-xl px-4 py-3 text-sm" style="color: var(--ink);">
+  </div>
+
+  <div class="flex flex-col gap-2 sm:col-span-2">
+    <label for="match-email" class="field-label text-[0.65rem] font-semibold uppercase" 
+      style="color: #9aa7ab;">Email</label>
+    <input id="match-email" type="email" placeholder="Enter your email" 
+      class="field-input rounded-xl px-4 py-3 text-sm" style="color: var(--ink);">
+  </div>
+
+  <div class="flex flex-col gap-2">
+    <label for="match-timeline" class="field-label text-[0.65rem] font-semibold uppercase" 
+      style="color: #9aa7ab;">When are you looking to make this investment?</label>
+    <select id="match-timeline" class="field-input rounded-xl px-4 py-3 text-sm" 
+      style="color: var(--ink);">
+      <option value="" disabled selected>Select a timeframe</option>
+      <option value="Within 3 months">Within 3 months</option>
+      <option value="3-6 months">3 – 6 months</option>
+      <option value="6-12 months">6 – 12 months</option>
+      <option value="More than 12 months">More than 12 months</option>
+      <option value="Just exploring">Just exploring for now</option>
+    </select>
+  </div>
+
+  <div class="flex flex-col gap-2">
+    <label for="match-budget" class="field-label text-[0.65rem] font-semibold uppercase" 
+      style="color: #9aa7ab;">What is your investment budget?</label>
+    <select id="match-budget" class="field-input rounded-xl px-4 py-3 text-sm" 
+      style="color: var(--ink);">
+      <option value="" disabled selected>Select a budget range</option>
+      <option value="Under AED 1M">Under AED 1M</option>
+      <option value="AED 1M-3M">AED 1M – 3M</option>
+      <option value="AED 3M-5M">AED 3M – 5M</option>
+      <option value="AED 5M+">AED 5M+</option>
+    </select>
+  </div>
+
+  <!-- Status Message -->
+  <p id="match-form-status" class="text-sm text-center hidden sm:col-span-2"></p>
+
+  <button type="button" onclick="submitMatchForm()"
+    class="btn-on-dark text-xs font-semibold uppercase tracking-[0.16em] px-8 py-4 rounded-full mt-2 sm:col-span-2">
+    Submit
+  </button>
+
+</form>
+
+<script>
+  // 👇 Same SheetDB URL — just targeting "Match Form" tab
+  const MATCH_SHEETDB_URL = "https://sheetdb.io/api/v1/k3ewpvd9ptffd";
+
+  async function submitMatchForm() {
+    const btn    = document.querySelector("#match-form .btn-on-dark");
+    const status = document.getElementById("match-form-status");
+
+    const firstName = document.getElementById("match-first-name").value.trim();
+    const phone     = document.getElementById("match-phone").value.trim();
+    const email     = document.getElementById("match-email").value.trim();
+    const timeline  = document.getElementById("match-timeline").value;
+    const budget    = document.getElementById("match-budget").value;
+
+    // Validation
+    if (!firstName || !phone || !email || !timeline || !budget) {
+      status.textContent = "⚠️ Please fill in all fields.";
+      status.style.color = "orange";
+      status.classList.remove("hidden");
+      return;
+    }
+
+    // Loading state
+    btn.textContent = "Submitting...";
+    btn.disabled = true;
+    status.classList.add("hidden");
+
+    try {
+      const response = await fetch(MATCH_SHEETDB_URL, {
+        method: "POST",
+        headers: {
+          "Accept": "application/json",
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          data: [
+            {
+              "Timestamp":    new Date().toLocaleString(),
+              "First Name":   firstName,
+              "Phone Number": phone,
+              "Email":        email,
+              "Timeline":     timeline,
+              "Budget":       budget
+            }
+          ]
+        })
+      });
+
+      const result = await response.json();
+
+      if (result.created === 1) {
+        status.textContent = "✅ Thank you! We'll be in touch soon.";
+        status.style.color = "green";
+        status.classList.remove("hidden");
+        document.getElementById("match-form").reset();
+        btn.textContent = "Submitted ✓";
+        btn.disabled = true;
+      } else {
+        throw new Error("Unexpected response");
+      }
+
+    } catch (error) {
+      status.textContent = "❌ Something went wrong. Please try again.";
+      status.style.color = "red";
+      status.classList.remove("hidden");
+      btn.textContent = "Submit";
+      btn.disabled = false;
+    }
+  }
+</script>
+    </div>
+
+  </div>
+</section>
+
+<!-- Life at Falcon Island -->
+<section id="s3" class="py-24 md:py-32">
+  <div class="px-6 md:px-10 max-w-7xl mx-auto">
+
+    <div class="max-w-2xl mb-10">
+      <p class="text-[0.7rem] font-semibold tracking-[0.3em] uppercase mb-6 flex items-center gap-3" style="color: var(--aurora-dark);">
+        <span class="inline-block w-6 h-px" style="background: var(--aurora);"></span>
+        Life At Falcon Island
+      </p>
+
+      <h1 class="font-display font-normal mb-6" style="color: var(--ink); font-size: clamp(2rem, 3.8vw, 3.25rem); line-height: 1.15;">
+        Every amenity. Every moment.
+      </h1>
+
+      <p class="text-base leading-relaxed mb-8" style="color: var(--glacier);">
+        With roughly 70% of the island given to open space, Falcon Island is built around resort-grade leisure — pools, marina, golf and community life, all framing the water.
+      </p>
+
+      <button class="btn-primary text-xs font-semibold uppercase tracking-[0.16em] px-8 py-4 rounded-full"> <a href="tel:9372830421">CALL NOW</a></button>
+    </div>
+
+    <!-- Asymmetric photo collage -->
+    <div class="grid grid-cols-2 md:grid-cols-4 auto-rows-[110px] md:auto-rows-[130px] gap-4 mb-16">
+      <div class="collage-item gallery-card-img rounded-2xl col-span-2 row-span-2">
+        <img src="/images/i3.jfif" alt="Resort-style swimming pool at Falcon Island" class="w-full h-full object-cover">
+      </div>
+      <div class="collage-item gallery-card-img rounded-2xl col-span-1 row-span-1">
+        <img src="/images/i1.jfif" alt="Falcon Island marina" class="w-full h-full object-cover">
+      </div>
+      <div class="collage-item gallery-card-img rounded-2xl col-span-1 row-span-2">
+        <img src="/images/i2.jfif" alt="Golf course at Falcon Island" class="w-full h-full object-cover">
+      </div>
+      <div class="collage-item gallery-card-img rounded-2xl col-span-1 row-span-1">
+        <img src="/images/i5.jfif" alt="Villa terrace at Falcon Island" class="w-full h-full object-cover">
+      </div>
+      <div class="collage-item gallery-card-img rounded-2xl col-span-2 row-span-1 md:col-span-1">
+        <img src="/images/i4.jfif" alt="Waterfront restaurant at Falcon Island" class="w-full h-full object-cover">
+      </div>
+      <div class="collage-item gallery-card-img rounded-2xl col-span-2 row-span-1">
+        <img src="/images/island.jpg" alt="Community life at Falcon Island" class="w-full h-full object-cover">
+      </div>
+    </div>
+
+    <!-- Amenities list -->
+    <ul class="diamond-list grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-10 gap-y-5 text-sm" style="color: var(--ink);">
+      <li>4 resort-style swimming pools</li>
+      <li>Fully-equipped gymnasium</li>
+      <li>Tennis courts</li>
+      <li>Walking &amp; jogging tracks</li>
+      <li>18-hole championship golf course</li>
+      <li>Marina &amp; Yacht Club with Sailing Club</li>
+      <li>Waterfront restaurant &amp; fuel station</li>
+      <li>Waldorf Astoria &amp; The Ritz-Carlton nearby</li>
+      <li>British curriculum school</li>
+      <li>Medical centres</li>
+      <li>Al Hamra Mall</li>
+      <li>Children's playgrounds</li>
+      <li>EV charging stations</li>
+      <li>Canal, community &amp; full sea view options</li>
+      <li>Private pools &amp; beach access on select villas</li>
+    </ul>
+
+  </div>
+</section>
+
+<!-- Connected, Yet Secluded -->
+<section id="s4" style="background: var(--mist);">
+  <div class="px-6 md:px-10 max-w-7xl mx-auto py-24 md:py-32">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-16 items-center">
+
+      <!-- Left: copy -->
+      <div class="lg:col-span-6">
+        <p class="text-[0.7rem] font-semibold tracking-[0.3em] uppercase mb-6 flex items-center gap-3" style="color: var(--aurora-dark);">
+          <span class="inline-block w-6 h-px" style="background: var(--aurora);"></span>
+          Connected, Yet Secluded
+        </p>
+
+        <h1 class="font-display font-normal mb-6" style="color: var(--ink); font-size: clamp(2rem, 3.8vw, 3.25rem); line-height: 1.15;">
+          In the heart of everything.
+        </h1>
+
+        <p class="text-base leading-relaxed mb-10 max-w-lg" style="color: var(--glacier);">
+          Set on its own island off Ras Al Khaimah, Falcon Island places you within easy reach of the emirate's landmarks — and Dubai beyond.
+        </p>
+
+        <ul class="flex flex-col mb-4">
+          <li class="flex items-baseline justify-between gap-4 py-4" style="border-bottom: 1px solid var(--hairline);">
+            <span class="text-sm" style="color: var(--ink);">RAK International Airport</span>
+            <span class="stat-num text-lg shrink-0" style="color: var(--aurora-dark);">25 min</span>
+          </li>
+          <li class="flex items-baseline justify-between gap-4 py-4" style="border-bottom: 1px solid var(--hairline);">
+            <span class="text-sm" style="color: var(--ink);">Dubai International Airport</span>
+            <span class="stat-num text-lg shrink-0" style="color: var(--aurora-dark);">45 min</span>
+          </li>
+          <li class="flex items-baseline justify-between gap-4 py-4" style="border-bottom: 1px solid var(--hairline);">
+            <span class="text-sm" style="color: var(--ink);">The Dubai Mall</span>
+            <span class="stat-num text-lg shrink-0" style="color: var(--aurora-dark);">55 min</span>
+          </li>
+          <li class="flex items-baseline justify-between gap-4 py-4" style="border-bottom: 1px solid var(--hairline);">
+            <span class="text-sm" style="color: var(--ink);">Jebel Jais</span>
+            <span class="stat-num text-lg shrink-0" style="color: var(--aurora-dark);">60 min</span>
+          </li>
+          <li class="flex items-baseline justify-between gap-4 py-4" style="border-bottom: 1px solid var(--hairline);">
+            <span class="text-sm" style="color: var(--ink);">Dubai International Financial Centre</span>
+            <span class="stat-num text-lg shrink-0" style="color: var(--aurora-dark);">60 min</span>
+          </li>
+        </ul>
+
+        <p class="text-xs italic mb-10" style="color: var(--glacier);">*Drive times are indicative and subject to traffic conditions.</p>
+
+        <button class="btn-primary text-xs font-semibold uppercase tracking-[0.16em] px-8 py-4 rounded-full"> <a href="tel:9372830421">CALL NOW</a></button>
+      </div>
+
+      <!-- Right: map / location image -->
+      <div class="lg:col-span-6">
+        <div class="rounded-3xl overflow-hidden" style="border: 1px solid var(--hairline);">
+          <img src="/images/is.jfif" alt="Map showing Falcon Island's location relative to Ras Al Khaimah and Dubai" class="blueprint-img w-full aspect-[4/5] object-cover">
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- Payment Plan -->
+<section id="s5" class="py-24 md:py-32">
+  <div class="px-6 md:px-10 max-w-4xl mx-auto text-center">
+
+    <p class="text-[0.7rem] font-semibold tracking-[0.3em] uppercase mb-6 flex items-center justify-center gap-3" style="color: var(--aurora-dark);">
+      <span class="inline-block w-6 h-px" style="background: var(--aurora);"></span>
+      Payment Plan
+      <span class="inline-block w-6 h-px" style="background: var(--aurora);"></span>
+    </p>
+
+    <h1 class="font-display font-normal mb-6" style="color: var(--ink); font-size: clamp(2rem, 3.8vw, 3.25rem); line-height: 1.15;">
+      An effortless path to island ownership.
+    </h1>
+
+    <p class="max-w-xl mx-auto text-base leading-relaxed mb-16" style="color: var(--glacier);">
+      A structured payment plan spread across construction and post-handover — illustrated below using a sample unit purchase.
+    </p>
+
+    <!-- Summary blocks -->
+    <div class="flex flex-col sm:flex-row justify-center gap-10 sm:gap-0 mb-16">
+      <div class="sm:px-12 sm:border-r" style="border-color: var(--hairline);">
+        <h1 class="stat-num text-5xl mb-2" style="color: var(--ink);">25%</h1>
+        <p class="text-[0.7rem] tracking-[0.14em] uppercase" style="color: var(--glacier);">To Developer</p>
+      </div>
+      <div class="sm:px-12 sm:border-r" style="border-color: var(--hairline);">
+        <h1 class="stat-num text-5xl mb-2" style="color: var(--ink);">35%</h1>
+        <p class="text-[0.7rem] tracking-[0.14em] uppercase" style="color: var(--glacier);">During Construction</p>
+      </div>
+      <div class="sm:px-12">
+        <h1 class="stat-num text-5xl mb-2" style="color: var(--ink);">40%</h1>
+        <p class="text-[0.7rem] tracking-[0.14em] uppercase" style="color: var(--glacier);">Post-Handover</p>
+      </div>
+    </div>
+
+    <!-- Detailed schedule -->
+    <ul class="flex flex-col max-w-xl mx-auto mb-10">
+      <li class="py-5" style="border-bottom: 1px solid var(--hairline);">
+        <h3 class="stat-num text-2xl mb-1" style="color: var(--aurora-dark);">25%</h3>
+        <p class="text-sm" style="color: var(--ink);">Paid to the developer at reservation</p>
+      </li>
+      <li class="py-5" style="border-bottom: 1px solid var(--hairline);">
+        <h3 class="stat-num text-2xl mb-1" style="color: var(--aurora-dark);">5%</h3>
+        <p class="text-sm" style="color: var(--ink);">Per quarter, up to 30% of the property value, during construction</p>
+      </li>
+      <li class="py-5" style="border-bottom: 1px solid var(--hairline);">
+        <h3 class="stat-num text-2xl mb-1" style="color: var(--aurora-dark);">10%</h3>
+        <p class="text-sm" style="color: var(--ink);">Upon completion</p>
+      </li>
+      <li class="py-5" style="border-bottom: 1px solid var(--hairline);">
+        <h3 class="stat-num text-2xl mb-1" style="color: var(--aurora-dark);">7.5%</h3>
+        <p class="text-sm" style="color: var(--ink);">3 months from completion</p>
+      </li>
+      <li class="py-5" style="border-bottom: 1px solid var(--hairline);">
+        <h3 class="stat-num text-2xl mb-1" style="color: var(--aurora-dark);">7.5%</h3>
+        <p class="text-sm" style="color: var(--ink);">6 months from completion</p>
+      </li>
+      <li class="py-5" style="border-bottom: 1px solid var(--hairline);">
+        <h3 class="stat-num text-2xl mb-1" style="color: var(--aurora-dark);">7%</h3>
+        <p class="text-sm" style="color: var(--ink);">9 months from completion</p>
+      </li>
+      <li class="py-5">
+        <h3 class="stat-num text-2xl mb-1" style="color: var(--aurora-dark);">6%</h3>
+        <p class="text-sm" style="color: var(--ink);">At 12, 15 &amp; 18 months from completion</p>
+      </li>
+    </ul>
+
+    <p class="text-xs italic max-w-xl mx-auto" style="color: var(--glacier);">
+      *Indicative payment plan based on a sample unit purchase. Final schedule confirmed at reservation · Freehold ownership.
+    </p>
+
+  </div>
+</section>
+
+<!-- Final CTA -->
+<section style="background: var(--ink);">
+  <div class="px-6 md:px-10 max-w-3xl mx-auto py-24 md:py-28 text-center">
+    <p class="text-[0.7rem] font-semibold tracking-[0.3em] uppercase mb-6 flex items-center justify-center gap-3" style="color: var(--aurora);">
+      <span class="inline-block w-6 h-px" style="background: var(--aurora);"></span>
+      A Limited Collection of Island Residences
+      <span class="inline-block w-6 h-px" style="background: var(--aurora);"></span>
+    </p>
+
+    <h1 class="font-display font-normal mb-6" style="color: #ffffff; font-size: clamp(2rem, 3.8vw, 3.25rem); line-height: 1.15;">
+      Begin your Falcon Island journey.
+    </h1>
+
+    <p class="max-w-xl mx-auto text-base leading-relaxed mb-10" style="color: #9aa7ab;">
+      Reserve a private consultation with an Al Hamra specialist and secure your place on Ras Al Khaimah's most exclusive island address.
+    </p>
+
+    <button class="btn-on-dark text-xs font-semibold uppercase tracking-[0.16em] px-8 py-4 rounded-full"><a href="tel:9372830421">CALL NOW</a></button>
+  </div>
+</section>
+
+<!-- Footer -->
+<footer style="background: var(--ink); border-top: 1px solid rgba(255,255,255,0.08);">
+  <div class="px-6 md:px-10 max-w-7xl mx-auto pt-20 pb-10">
+    <div class="grid grid-cols-1 md:grid-cols-12 gap-12 mb-16">
+
+      <!-- Brand -->
+      <div class="md:col-span-5">
+        <h1 class="font-display text-2xl tracking-tight mb-2" style="color: #ffffff;">Falcon Island</h1>
+        <p class="text-[0.65rem] tracking-[0.25em] uppercase mb-5" style="color: var(--aurora);">By Al Hamra</p>
+        <p class="text-sm leading-relaxed max-w-sm" style="color: #9aa7ab;">
+          Falcon Island is a private island residential community by Al Hamra in Ras Al Khaimah, UAE — living reimagined on 1.5km of waterfront shoreline.
+        </p>
+      </div>
+
+      <!-- Explore -->
+      <div class="md:col-span-3">
+        <p class="text-[0.65rem] font-semibold tracking-[0.25em] uppercase mb-6" style="color: #6b7a7e;">Explore</p>
+        <div class="flex flex-col gap-3">
+          <a href="" class="footer-link text-sm" style="color: #c3cbcd;">Overview</a>
+          <a href="" class="footer-link text-sm" style="color: #c3cbcd;">Residence</a>
+          <a href="" class="footer-link text-sm" style="color: #c3cbcd;">Amenities</a>
+          <a href="" class="footer-link text-sm" style="color: #c3cbcd;">Location</a>
+          <a href="" class="footer-link text-sm" style="color: #c3cbcd;">Payment plan</a>
+        </div>
+      </div>
+
+      <!-- Contact -->
+      <div class="md:col-span-4">
+        <p class="text-[0.65rem] font-semibold tracking-[0.25em] uppercase mb-6" style="color: #6b7a7e;">Contact</p>
+        <div class="flex flex-col gap-3">
+          <a href="tel:9372830421" class="footer-link text-sm" style="color: #c3cbcd;">123 654 790</a>
+          <a href="mailto:abc@gmail.com" class="footer-link text-sm" style="color: #c3cbcd;">abc@gmail.com</a>
+          <a href="" class="footer-link text-sm" style="color: #c3cbcd;">falconisland.ae</a>
+          <a href="tel:9372830421" class="footer-link text-sm font-semibold" style="color: var(--aurora);">Call Now →</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom bar -->
+    <div class="pt-8 flex flex-col gap-4" style="border-top: 1px solid rgba(255,255,255,0.08);">
+      <p class="text-xs" style="color: #6b7a7e;">© 2026 Al Hamra · Falcon Island. All rights reserved.</p>
+      <p class="text-xs leading-relaxed max-w-3xl" style="color: #556366;">
+        All images and renderings are provided for illustrative and marketing purposes only. The developer reserves the right to make revisions and alterations without liability. Only the information contained in the final Sales and Purchase Agreement will have legal effect.
+      </p>
+    </div>
+  </div>
+</footer>
+
+
+<!-- Fixed contact rail: call, whatsapp, email -->
+<div id="contact-rail">
+  <a href="mailto:jpujari575@gmail.com" aria-label="Email us" class="contact-fab contact-fab-email">
+    <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M3.5 6.5C3.5 5.67 4.17 5 5 5h14c.83 0 1.5.67 1.5 1.5v11c0 .83-.67 1.5-1.5 1.5H5c-.83 0-1.5-.67-1.5-1.5v-11Z" stroke="currentColor" stroke-width="1.5"/>
+      <path d="M4 6.5 12 13l8-6.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+  </a>
+  <a href="https://wa.me/9372830421" target="_blank" rel="noopener noreferrer" aria-label="Chat on WhatsApp" class="contact-fab contact-fab-whatsapp">
+    <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M17.5 14.4c-.3-.15-1.77-.87-2.04-.97-.28-.1-.48-.15-.68.15-.2.3-.78.97-.96 1.17-.18.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.48-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.15-.15.3-.35.44-.53.15-.18.2-.3.3-.5.1-.2.05-.38-.03-.53-.08-.15-.68-1.63-.93-2.24-.25-.6-.5-.5-.68-.5-.18-.01-.4-.01-.6-.01-.2 0-.53.07-.8.37-.28.3-1.06 1.04-1.06 2.53 0 1.5 1.08 2.94 1.24 3.14.15.2 2.1 3.2 5.1 4.36 3 1.17 3 .78 3.54.73.55-.05 1.77-.72 2.03-1.42.25-.7.25-1.3.18-1.42-.08-.13-.28-.2-.58-.35Z" fill="currentColor"/>
+      <path d="M20.5 3.5A11 11 0 0 0 3.6 17.2L2.5 21.5l4.4-1.15A11 11 0 1 0 20.5 3.5Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>
+    </svg>
+  </a>
+  <a href="tel:9372830421" aria-label="Call us" class="contact-fab contact-fab-call">
+    <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M6.6 10.8c1.4 2.8 3.8 5.2 6.6 6.6l2.2-2.2c.3-.3.7-.4 1.1-.3 1.2.4 2.5.6 3.8.6.6 0 1 .5 1 1v3.8c0 .6-.5 1-1 1C10.9 21.3 2.7 13.1 2.7 3.7c0-.6.5-1 1-1h3.8c.6 0 1 .4 1 1 0 1.3.2 2.6.6 3.8.1.4 0 .8-.3 1.1L6.6 10.8Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+    </svg>
+  </a>
+</div>
+
+<script>
+  const burger = document.getElementById('burger');
+  const panel = document.getElementById('mobile-panel');
+  burger.addEventListener('click', () => {
+    const isOpen = panel.classList.toggle('open');
+    burger.classList.toggle('open');
+    burger.setAttribute('aria-expanded', isOpen);
+  });
+
+  // drag-to-scroll for the island gallery
+  const gallery = document.getElementById('island-gallery');
+  let isDown = false, startX, scrollLeft;
+
+  gallery.addEventListener('mousedown', (e) => {
+    isDown = true;
+    gallery.classList.add('dragging');
+    startX = e.pageX - gallery.offsetLeft;
+    scrollLeft = gallery.scrollLeft;
+  });
+  window.addEventListener('mouseup', () => {
+    isDown = false;
+    gallery.classList.remove('dragging');
+  });
+  gallery.addEventListener('mouseleave', () => {
+    isDown = false;
+    gallery.classList.remove('dragging');
+  });
+  gallery.addEventListener('mousemove', (e) => {
+    if (!isDown) return;
+    const x = e.pageX - gallery.offsetLeft;
+    const walk = (x - startX) * 1.2;
+    gallery.scrollLeft = scrollLeft - walk;
+  });
+
+  // ---- GSAP nav animations ----
+  gsap.registerPlugin(ScrollTrigger);
+
+  // 1) Load-in sequence: logo, links, call button and burger settle into place
+  const navTl = gsap.timeline({ defaults: { ease: 'power3.out' } });
+  navTl
+    .fromTo('#nav-logo', { opacity: 0, y: -16 }, { opacity: 1, y: 0, duration: 0.7 })
+    .fromTo('.nav-item', { opacity: 0, y: -12 }, { opacity: 1, y: 0, duration: 0.55, stagger: 0.08 }, '-=0.45')
+    .fromTo('#nav-call-btn', { opacity: 0, scale: 0.9 }, { opacity: 1, scale: 1, duration: 0.5 }, '-=0.3')
+    .fromTo('#burger', { opacity: 0 }, { opacity: 1, duration: 0.4 }, '-=0.3');
+
+  // 2) Underline sweep on each nav link when it first settles (signature touch)
+  gsap.utils.toArray('.nav-item').forEach((link) => {
+    const underline = link.querySelector('::after'); // handled via CSS hover, kept GSAP-free for links
+  });
+
+  // 3) Scroll-driven nav: condenses height and solidifies background past the hero
+  ScrollTrigger.create({
+    start: 'top -80',
+    onUpdate: (self) => {
+      const nav = document.getElementById('site-nav');
+      if (self.scroll() > 80) {
+        nav.classList.add('nav-condensed');
+      } else {
+        nav.classList.remove('nav-condensed');
+      }
+    }
+  });
+
+  gsap.to('#site-nav', {
+    scrollTrigger: {
+      trigger: 'body',
+      start: 'top -80',
+      end: 'top -81',
+      scrub: true
+    },
+    backgroundColor: 'rgba(255,255,255,0.97)',
+    duration: 0.3
+  });
+
+  gsap.to('.h-20', {
+    scrollTrigger: {
+      trigger: 'body',
+      start: 'top -80',
+      end: 'top -160',
+      scrub: true
+    },
+    height: '4.25rem',
+    ease: 'none'
+  });
+
+  // 4) Mobile panel: animate open/close with GSAP instead of relying on max-height alone
+  const mobileItems = gsap.utils.toArray('.mobile-item');
+  gsap.set(mobileItems, { opacity: 0, x: -12 });
+
+  // 5) Fixed contact rail: pop in after the nav settles
+  gsap.fromTo('#contact-rail .contact-fab',
+    { opacity: 0, scale: 0.6, y: 16 },
+    { opacity: 1, scale: 1, y: 0, duration: 0.5, stagger: 0.1, ease: 'back.out(1.7)', delay: 0.9 }
+  );
+
+  burger.addEventListener('click', () => {
+    if (panel.classList.contains('open')) {
+      gsap.fromTo(mobileItems, { opacity: 0, x: -12 }, { opacity: 1, x: 0, duration: 0.4, stagger: 0.06, ease: 'power2.out', delay: 0.1 });
+    } else {
+      gsap.set(mobileItems, { opacity: 0, x: -12 });
+    }
+  });
+</script>
+
+</body>
+</html>
